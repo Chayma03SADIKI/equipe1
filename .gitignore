@@ -4,13 +4,11 @@ webapp2/npm-debug.log*
 webapp2/yarn-error.log*
 webapp2/package-lock.json
 
-# Environnements et secrets
-webapp2/.env
-webapp2/.env.local
-webapp2/.env.*.local
+
 
 # Certificats TLS locaux (générés par script)
 webapp2/certs/
+device-app/certs/
 certs/
 *.pem
 *.key

@@ -3,6 +3,16 @@ const { generators } = require('openid-client');
 const { requireAuth } = require('../middleware/auth');
 const router = express.Router();
 
+// Helper pour obtenir l'URL de base de l'app
+function getAppUrl() {
+    return process.env.APP_URL || `https://localhost:${process.env.PORT || 3000}`;
+}
+
+// Helper pour obtenir l'URL publique de Keycloak
+function getKeycloakPublicUrl() {
+    return process.env.KEYCLOAK_URL || 'http://localhost:8080';
+}
+
 /**
  * GET /login
  * Initie le flux d'authentification OpenID Connect
@@ -11,10 +21,10 @@ router.get('/login', (req, res) => {
     const keycloakClient = req.app.locals.keycloakClient;
 
     const codeVerifier = generators.codeVerifier();
-    const codeChallenge = generators.codeChallenge(codeVerifier)
+    const codeChallenge = generators.codeChallenge(codeVerifier);
     const state = generators.state();
 
-    // Sauvegarde des valeurs PKCE pour la vérification
+    // Sauvegarde des valeurs PKCE pour la verification
     req.session.codeVerifier = codeVerifier;
     req.session.state = state;
 
@@ -25,7 +35,8 @@ router.get('/login', (req, res) => {
         code_challenge_method: 'S256'
     });
 
-    console.log('Redirection vers Keycloak pour authentification');
+    console.log('[Auth] Redirection vers Keycloak pour authentification');
+    console.log('[Auth] URL:', authUrl);
     res.redirect(authUrl);
 });
 
@@ -34,8 +45,6 @@ router.get('/login', (req, res) => {
  * Initie le flux d'inscription
  */
 router.get('/register', (req, res) => {
-    const keycloakClient = req.app.locals.keycloakClient;
-
     const codeVerifier = generators.codeVerifier();
     const codeChallenge = generators.codeChallenge(codeVerifier);
     const state = generators.state();
@@ -43,12 +52,13 @@ router.get('/register', (req, res) => {
     req.session.codeVerifier = codeVerifier;
     req.session.state = state;
 
-    // Construire manuellement l'URL d'inscription Keycloak
-    const keycloakBaseUrl = process.env.KEYCLOAK_ISSUER || 'http://localhost:8080/realms/projetcis';
+    // Utiliser les variables d'environnement
+    const keycloakUrl = getKeycloakPublicUrl();
+    const realm = process.env.REALM || 'projetcis';
     const clientId = process.env.CLIENT_ID || 'webapp';
-    const redirectUri = process.env.REDIRECT_URI || 'https://localhost:3000/auth/callback';
+    const redirectUri = process.env.REDIRECT_URI || `${getAppUrl()}/auth/callback`;
 
-    const registerUrl = `${keycloakBaseUrl}/protocol/openid-connect/registrations` +
+    const registerUrl = `${keycloakUrl}/realms/${realm}/protocol/openid-connect/registrations` +
         `?client_id=${encodeURIComponent(clientId)}` +
         `&response_type=code` +
         `&scope=${encodeURIComponent('openid profile email')}` +
@@ -57,13 +67,14 @@ router.get('/register', (req, res) => {
         `&code_challenge=${codeChallenge}` +
         `&code_challenge_method=S256`;
 
-    console.log('Redirection vers la page d\'inscription Keycloak:', registerUrl);
+    console.log('[Auth] Redirection vers la page d\'inscription Keycloak');
+    console.log('[Auth] URL:', registerUrl);
     res.redirect(registerUrl);
 });
 
 /**
  * GET /auth/callback
- * Callback OAuth2 - Réception du code d'autorisation
+ * Callback OAuth2 - Reception du code d'autorisation
  */
 router.get('/auth/callback', async (req, res) => {
     const keycloakClient = req.app.locals.keycloakClient;
@@ -71,16 +82,17 @@ router.get('/auth/callback', async (req, res) => {
     try {
         const params = keycloakClient.callbackParams(req);
 
-        // Vérification du state (protection CSRF)
+        // Verification du state (protection CSRF)
         if (params.state !== req.session.state) {
             throw new Error('State mismatch - Possible CSRF attack');
         }
 
-        console.log('Code d\'autorisation reçu');
+        console.log('[Auth] Code d\'autorisation recu');
 
-        // Échange du code contre les tokens
+        // Echange du code contre les tokens
+        const redirectUri = process.env.REDIRECT_URI || `${getAppUrl()}/auth/callback`;
         const tokenSet = await keycloakClient.callback(
-            process.env.REDIRECT_URI,
+            redirectUri,
             params,
             {
                 code_verifier: req.session.codeVerifier,
@@ -88,13 +100,13 @@ router.get('/auth/callback', async (req, res) => {
             }
         );
 
-        console.log('Tokens obtenus:', {
-            access_token: tokenSet.access_token ? '✓' : '✗',
-            id_token: tokenSet.id_token ? '✓' : '✗',
-            refresh_token: tokenSet.refresh_token ? '✓' : '✗'
+        console.log('[Auth] Tokens obtenus:', {
+            access_token: tokenSet.access_token ? 'OK' : 'MANQUANT',
+            id_token: tokenSet.id_token ? 'OK' : 'MANQUANT',
+            refresh_token: tokenSet.refresh_token ? 'OK' : 'MANQUANT'
         });
 
-        // Récupération des informations utilisateur
+        // Recuperation des informations utilisateur
         const userinfo = await keycloakClient.userinfo(tokenSet.access_token);
 
         // Sauvegarde en session
@@ -105,10 +117,10 @@ router.get('/auth/callback', async (req, res) => {
         delete req.session.codeVerifier;
         delete req.session.state;
 
-        console.log('Utilisateur authentifié:', userinfo.preferred_username);
+        console.log('[Auth] Utilisateur authentifie:', userinfo.preferred_username);
         res.redirect('/profile');
     } catch (error) {
-        console.error('Erreur lors du callback:', error);
+        console.error('[Auth] Erreur lors du callback:', error);
         res.render('pages/error', {
             title: 'Erreur d\'authentification',
             message: `Une erreur est survenue lors de l'authentification: ${error.message}`
@@ -118,55 +130,54 @@ router.get('/auth/callback', async (req, res) => {
 
 /**
  * GET /logout
- * Déconnexion de l'utilisateur
+ * Deconnexion de l'utilisateur
  */
 router.get('/logout', (req, res) => {
     const keycloakClient = req.app.locals.keycloakClient;
     const tokenSet = req.session.tokenSet;
-    const port = process.env.PORT || 3000;
+    const appUrl = getAppUrl();
 
     req.session.destroy((err) => {
         if (err) {
-            console.error('Erreur lors de la destruction de session:', err);
+            console.error('[Auth] Erreur lors de la destruction de session:', err);
         }
 
         // Redirection vers le endpoint de logout Keycloak
         const logoutUrl = keycloakClient.endSessionUrl({
             id_token_hint: tokenSet?.id_token,
-            post_logout_redirect_uri: `https://localhost:${port}/`
+            post_logout_redirect_uri: `${appUrl}/`
         });
 
-        console.log('Déconnexion et redirection');
+        console.log('[Auth] Deconnexion et redirection vers:', logoutUrl);
         res.redirect(logoutUrl);
     });
 });
 
 /**
  * POST /auth/revoke
- * Révocation manuelle des tokens (API endpoint)
- * Utile pour révoquer depuis un appareil ou pour forcer la déconnexion
+ * Revocation manuelle des tokens (API endpoint)
  */
 router.post('/auth/revoke', requireAuth, async (req, res) => {
     const keycloakClient = req.app.locals.keycloakClient;
     const tokenSet = req.session.tokenSet;
 
     try {
-        console.log('Révocation du token d\'accès...');
+        console.log('[Auth] Revocation du token d\'acces...');
 
-        // Révoquer l'access_token
+        // Revoquer l'access_token
         await keycloakClient.revoke(tokenSet.access_token, 'access_token');
 
-        console.log('Access token révoqué');
+        console.log('[Auth] Access token revoque');
 
-        // Détruire la session locale
+        // Detruire la session locale
         req.session.destroy();
 
         res.json({
             success: true,
-            message: 'Access token révoqué avec succès'
+            message: 'Access token revoque avec succes'
         });
     } catch (error) {
-        console.error('Erreur lors de la révocation des tokens:', error);
+        console.error('[Auth] Erreur lors de la revocation des tokens:', error);
         res.status(500).json({
             success: false,
             error: error.message
@@ -176,17 +187,17 @@ router.post('/auth/revoke', requireAuth, async (req, res) => {
 
 /**
  * GET /auth/revoke-and-logout
- * Révocation + déconnexion complète (pour usage dans l'interface)
+ * Revocation + deconnexion complete
  */
 router.get('/auth/revoke-and-logout', requireAuth, async (req, res) => {
     const keycloakClient = req.app.locals.keycloakClient;
     const tokenSet = req.session.tokenSet;
-    const port = process.env.PORT || 3000;
+    const appUrl = getAppUrl();
 
     try {
-        console.log('Révocation des tokens avant déconnexion...');
+        console.log('[Auth] Revocation des tokens avant deconnexion...');
 
-        // Révoquer les tokens
+        // Revoquer les tokens
         if (tokenSet.access_token) {
             await keycloakClient.revoke(tokenSet.access_token, 'access_token');
         }
@@ -194,26 +205,26 @@ router.get('/auth/revoke-and-logout', requireAuth, async (req, res) => {
             await keycloakClient.revoke(tokenSet.refresh_token, 'refresh_token');
         }
 
-        console.log('Tokens révoqués');
+        console.log('[Auth] Tokens revoques');
 
-        // Détruire la session
+        // Detruire la session
         req.session.destroy((err) => {
             if (err) {
-                console.error('Erreur lors de la destruction de session:', err);
+                console.error('[Auth] Erreur lors de la destruction de session:', err);
             }
 
             // Redirection vers Keycloak logout
             const logoutUrl = keycloakClient.endSessionUrl({
                 id_token_hint: tokenSet?.id_token,
-                post_logout_redirect_uri: `https://localhost:${port}/`
+                post_logout_redirect_uri: `${appUrl}/`
             });
 
-            console.log('Déconnexion complète');
+            console.log('[Auth] Deconnexion complete');
             res.redirect(logoutUrl);
         });
     } catch (error) {
-        console.error('Erreur lors de la révocation:', error);
-        // Même en cas d'erreur, on déconnecte quand même
+        console.error('[Auth] Erreur lors de la revocation:', error);
+        // Meme en cas d'erreur, on deconnecte quand meme
         req.session.destroy();
         res.redirect('/');
     }

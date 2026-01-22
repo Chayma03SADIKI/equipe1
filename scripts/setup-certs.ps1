@@ -1,5 +1,5 @@
 # Webapp certs
-$webappCertDir = "C:\Users\waily\test10\webapp2\certs"
+$webappCertDir = "D:\equipe1\equipe1\webapp2\certs"
 if (!(Test-Path $webappCertDir)) {
     New-Item -ItemType Directory -Path $webappCertDir | Out-Null
 }
@@ -12,13 +12,13 @@ if (!(Test-Path $webappCert) -or !(Test-Path $webappKey)) {
     Push-Location $webappCertDir
     mkcert localhost 127.0.0.1 ::1
     Pop-Location
-    Write-Host "✅ WebApp certificates generated"
+    Write-Host "WebApp certificates generated"
 } else {
-    Write-Host "✅ WebApp certificates already exist"
+    Write-Host "WebApp certificates already exist"
 }
 
 # Device-app certs
-$deviceCertDir = "C:\Users\waily\test10\device-app\certs"
+$deviceCertDir = "D:\equipe1\equipe1\webapp2\certs"
 if (!(Test-Path $deviceCertDir)) {
     New-Item -ItemType Directory -Path $deviceCertDir | Out-Null
 }
@@ -31,9 +31,9 @@ if (!(Test-Path $deviceCert) -or !(Test-Path $deviceKey)) {
     Push-Location $deviceCertDir
     mkcert localhost 127.0.0.1 ::1
     Pop-Location
-    Write-Host "✅ Device-App certificates generated"
+    Write-Host "Device-App certificates generated"
 } else {
-    Write-Host "✅ Device-App certificates already exist"
+    Write-Host "Device-App certificates already exist"
 }
 
 Write-Host ""

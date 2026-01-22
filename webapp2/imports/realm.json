@@ -7,7 +7,7 @@
     "resetPasswordAllowed": true,
     "loginWithEmailAllowed": true,
     "duplicateEmailsAllowed": false,
-    "sslRequired": "external",
+    "sslRequired": "none",
     "accessTokenLifespan": 420,
     "clients": [
         {
@@ -16,15 +16,19 @@
             "description": "Client pour l'application web avec Standard Flow",
             "enabled": true,
             "clientAuthenticatorType": "client-secret",
+            "secret": "webapp-client-secret-123",
             "redirectUris": [
+                "https://localhost:3000/*",
                 "https://localhost:3000/auth/callback",
-                "https://localhost:3000/*"
+                "https://34.79.152.140.nip.io/*",
+                "https://34.79.152.140.nip.io/auth/callback"
             ],
             "webOrigins": [
-                "https://localhost:3000"
+                "https://localhost:3000",
+                "https://34.79.152.140.nip.io"
             ],
             "attributes": {
-                "post.logout.redirect.uris": "https://localhost:3000/*",
+                "post.logout.redirect.uris": "https://localhost:3000/*##https://34.79.152.140.nip.io/*",
                 "pkce.code.challenge.method": "S256"
             },
             "standardFlowEnabled": true,
@@ -54,8 +58,15 @@
             "description": "Application PC avec Device Flow",
             "enabled": true,
             "clientAuthenticatorType": "none",
-            "redirectUris": ["https://localhost:4000/*"],
-            "webOrigins": ["https://localhost:4000"],
+            "redirectUris": [
+                "https://localhost:4000/*",
+                "https://34.79.152.140.nip.io/*",
+                "https://34.79.152.140.nip.io/device/*"
+            ],
+            "webOrigins": [
+                "https://localhost:4000",
+                "https://34.79.152.140.nip.io"
+            ],
             "protocol": "openid-connect",
             "standardFlowEnabled": false,
             "implicitFlowEnabled": false,
@@ -94,5 +105,23 @@
     },
     "defaultRoles": [
         "user"
+    ],
+    "users": [
+        {
+            "username": "demo",
+            "email": "demo@example.com",
+            "emailVerified": true,
+            "enabled": true,
+            "firstName": "Demo",
+            "lastName": "User",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "demo123",
+                    "temporary": false
+                }
+            ],
+            "realmRoles": ["user"]
+        }
     ]
 }

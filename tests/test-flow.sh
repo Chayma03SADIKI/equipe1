@@ -9,7 +9,7 @@
 # - curl installé
 # - Keycloak lancé sur http://localhost:8080
 # - WebApp lancée sur https://localhost:3000
-# - Device-app lancée sur http://localhost:4000
+# - Device-app lancée sur https://localhost:4000
 ###############################################################################
 
 # Couleurs
@@ -23,7 +23,7 @@ NC='\033[0m' # No Color
 # Configuration
 KEYCLOAK_URL="http://localhost:8080"
 WEBAPP_URL="https://localhost:3000"
-DEVICE_URL="http://localhost:4000"
+DEVICE_URL="https://localhost:4000"
 REALM="projetcis"
 
 # Compteurs
@@ -45,26 +45,18 @@ print_section() {
 }
 
 test_success() {
-    echo -e "${GREEN}✅ $1${NC}"
+    echo -e "${GREEN} $1${NC}"
     ((PASSED++))
 }
 
 test_fail() {
-    echo -e "${RED}❌ $1${NC}"
+    echo -e "${RED} $1${NC}"
     ((FAILED++))
 }
 
 test_info() {
-    echo -e "${CYAN}ℹ️  $1${NC}"
+    echo -e "${CYAN}  $1${NC}"
 }
-
-# Banner
-echo ""
-echo -e "${CYAN}╔════════════════════════════════════════════════════════════╗${NC}"
-echo -e "${CYAN}║   Tests basiques OAuth2 Device Flow                       ║${NC}"
-echo -e "${CYAN}║   Projet CIS - Script Bash                                ║${NC}"
-echo -e "${CYAN}╚════════════════════════════════════════════════════════════╝${NC}"
-echo ""
 
 # Test 1: Keycloak accessible
 print_section "TEST 1: Services disponibles"
@@ -148,18 +140,18 @@ else
     SUCCESS_RATE="0.0"
 fi
 
-echo -e "${GREEN}✅ Tests réussis: $PASSED${NC}"
-echo -e "${RED}❌ Tests échoués: $FAILED${NC}"
-echo -e "${CYAN}📊 Taux de réussite: $SUCCESS_RATE%${NC}"
+echo -e "${GREEN} Tests réussis: $PASSED${NC}"
+echo -e "${RED} Tests échoués: $FAILED${NC}"
+echo -e "${CYAN} Taux de réussite: $SUCCESS_RATE%${NC}"
 echo ""
 
 if [ $FAILED -gt 0 ]; then
-    echo -e "${YELLOW}⚠️  Certains services ne sont peut-être pas démarrés.${NC}"
+    echo -e "${YELLOW}  Certains services ne sont peut-être pas démarrés.${NC}"
     echo -e "${YELLOW}   Vérifiez que Keycloak, WebApp et Device-app sont lancés.${NC}"
     echo ""
     exit 1
 else
-    echo -e "${GREEN}🎉 Tous les tests passent ! L'architecture est correcte.${NC}"
+    echo -e "${GREEN} Tous les tests passent ! L'architecture est correcte.${NC}"
     echo ""
     exit 0
 fi

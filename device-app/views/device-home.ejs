@@ -55,9 +55,6 @@
         .btn-danger:hover {
             background: #e53e3e;
         }
-        .btn-success {
-            background: #48bb78;
-        }
         .status {
             padding: 20px;
             border-radius: 5px;
@@ -87,17 +84,6 @@
             padding: 20px;
             border-radius: 5px;
             font-family: 'Courier New', monospace;
-        }
-        .qr-code {
-            text-align: center;
-            margin: 20px 0;
-        }
-        .qr-code img {
-            max-width: 250px;
-            border: 2px solid #e2e8f0;
-            border-radius: 5px;
-            padding: 10px;
-            background: white;
         }
         .instructions {
             background: #edf2f7;
@@ -149,19 +135,24 @@
 </head>
 <body>
     <div class="container">
-        <h1>🖥️ Application Device - OAuth2</h1>
-        
+        <h1>Application Device - OAuth2</h1>
+
         <div id="app-content">
             <div class="status waiting">
                 <h2>En attente...</h2>
-                <p>Cliquez sur le bouton ci-dessous pour associer cet appareil à votre compte.</p>
+                <p>Cliquez sur le bouton ci-dessous pour associer cet appareil a votre compte.</p>
             </div>
-            
+
             <button class="btn" onclick="startDeviceFlow()">
-                🚀 Démarrer l'authentification
+                Demarrer l'authentification
             </button>
         </div>
     </div>
+
+    <!-- URL webapp passee depuis le serveur -->
+    <script>
+        const WEBAPP_URL = '<%= webappUrl %>';
+    </script>
 
     <script>
         let pollingInterval = null;
@@ -172,25 +163,28 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' }
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
                     showAuthorizationInstructions(data.data);
                     startStatusPolling();
                 } else {
-                    alert('Erreur: ' + data.error);
+                    alert('Erreur: ' + (data.error?.error_description || data.error || 'Erreur inconnue'));
                 }
             } catch (error) {
                 console.error('Erreur:', error);
-                alert('Impossible de démarrer le flow d\'authentification');
+                alert('Impossible de demarrer le flow d\'authentification');
             }
         }
 
         function showAuthorizationInstructions(flowData) {
+            // Utiliser l'URL webapp depuis la reponse ou la variable globale
+            const activationUrl = flowData.webapp_activation_url || (WEBAPP_URL + '/activate');
+            
             document.getElementById('app-content').innerHTML = `
                 <div class="status pending">
-                    <h2>⏳ Autorisation en attente...</h2>
+                    <h2>Autorisation en attente...</h2>
                     <div class="spinner"></div>
                 </div>
 
@@ -198,8 +192,8 @@
                     <h3>Instructions pour l'autorisation :</h3>
                     <ol>
                         <li>Sur un appareil avec navigateur, visitez :</li>
-                        <li class="link">https://localhost:3000/activate</li>
-                        <li>Entrez le code suivant :</li>
+                        <li class="link">${activationUrl}</li>
+                        <li>Ou entrez le code suivant sur la page d'activation :</li>
                     </ol>
                 </div>
 
@@ -212,27 +206,19 @@
                 </p>
 
                 <p style="text-align: center; color: #a0aec0; font-size: 14px; margin-top: 10px;">
-                    💡 Copiez le code ci-dessus et collez-le dans la page d'activation
+                    Copiez le code ci-dessus et collez-le dans la page d'activation
                 </p>
             `;
         }
 
-        async function openBrowser() {
-            try {
-                await fetch('/open-browser', { method: 'POST' });
-            } catch (error) {
-                console.error('Erreur:', error);
-            }
-        }
-
         function startStatusPolling() {
             if (pollingInterval) clearInterval(pollingInterval);
-            
+
             pollingInterval = setInterval(async () => {
                 try {
                     const response = await fetch('/status');
                     const data = await response.json();
-                    
+
                     if (data.authenticated) {
                         clearInterval(pollingInterval);
                         showAuthenticated(data.user);
@@ -243,28 +229,28 @@
                 } catch (error) {
                     console.error('Erreur de polling:', error);
                 }
-            }, 2000); // Vérifier toutes les 2 secondes
+            }, 2000);
         }
 
         function showAuthenticated(user) {
             document.getElementById('app-content').innerHTML = `
                 <div class="status authenticated">
-                    <h2>✅ Appareil connecté avec succès !</h2>
+                    <h2>Appareil connecte avec succes !</h2>
                 </div>
-                
+
                 <div class="user-info">
-                    <h3>👤 Utilisateur connecté :</h3>
-                    <p><strong>Email:</strong> ${user.email || user.preferred_username || 'N/A'}</p>
-                    <p><strong>Nom:</strong> ${user.name || 'N/A'}</p>
-                    <p><strong>ID:</strong> ${user.sub}</p>
+                    <h3>Utilisateur connecte :</h3>
+                    <p><strong>Email:</strong> ${user?.email || user?.preferred_username || 'N/A'}</p>
+                    <p><strong>Nom:</strong> ${user?.name || 'N/A'}</p>
+                    <p><strong>ID:</strong> ${user?.sub || 'N/A'}</p>
                 </div>
-                
+
                 <p style="text-align: center; color: #48bb78; margin: 20px 0;">
-                    🎉 Cet appareil peut maintenant accéder aux ressources autorisées !
+                    Cet appareil peut maintenant acceder aux ressources autorisees !
                 </p>
-                
+
                 <button class="btn btn-danger" onclick="logout()">
-                    🚪 Déconnexion
+                    Deconnexion
                 </button>
             `;
         }
@@ -282,18 +268,20 @@
             }
         }
 
-        // Vérifier le statut initial
+        // Verifier le statut initial
         window.onload = async () => {
             try {
                 const response = await fetch('/status');
                 const data = await response.json();
-                
+
                 if (data.authenticated) {
                     showAuthenticated(data.user);
                 } else if (data.pending) {
                     showAuthorizationInstructions({
                         user_code: data.user_code,
-                        verification_uri: data.verification_uri
+                        verification_uri: data.verification_uri,
+                        webapp_activation_url: data.webapp_activation_url,
+                        expires_in: 600
                     });
                     startStatusPolling();
                 }

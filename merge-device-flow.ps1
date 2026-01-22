@@ -1,4 +1,4 @@
-# 🔄 MERGE AUTOMATIQUE: test2 → test10
+# MERGE AUTOMATIQUE: test2 → test10
 # ============================================================================
 # Source: C:\Users\waily\cisf\test2 (Device Flow complet)
 # Destination: C:\Users\waily\test10 (Docker setup)
@@ -20,17 +20,17 @@ Write-Host ""
 
 # Vérifier que les répertoires existent
 if (-not (Test-Path $test2Path)) {
-    Write-Host "❌ ERREUR: test2 non trouvé à $test2Path" -ForegroundColor Red
+    Write-Host "ERREUR: test2 non trouvé à $test2Path" -ForegroundColor Red
     exit 1
 }
 
 if (-not (Test-Path $test10Path)) {
-    Write-Host "❌ ERREUR: test10 non trouvé à $test10Path" -ForegroundColor Red
+    Write-Host "ERREUR: test10 non trouvé à $test10Path" -ForegroundColor Red
     exit 1
 }
 
-Write-Host "✅ test2 trouvé: $test2Path" -ForegroundColor Green
-Write-Host "✅ test10 trouvé: $test10Path" -ForegroundColor Green
+Write-Host "test2 trouvé: $test2Path" -ForegroundColor Green
+Write-Host "test10 trouvé: $test10Path" -ForegroundColor Green
 Write-Host ""
 
 # ============================================================================
@@ -44,18 +44,18 @@ $deviceAppSource = Join-Path $test2Path "device-app"
 $deviceAppDest = Join-Path $test10Path "device-app"
 
 if (Test-Path $deviceAppDest) {
-    Write-Host "⚠️  device-app existe déjà dans test10" -ForegroundColor Yellow
+    Write-Host "Device-app existe déjà dans test10" -ForegroundColor Yellow
     $response = Read-Host "Voulez-vous le remplacer? (o/n)"
     if ($response -ne 'o') {
-        Write-Host "❌ Opération annulée" -ForegroundColor Red
+        Write-Host "Opération annulée" -ForegroundColor Red
         exit 1
     }
     Remove-Item -Path $deviceAppDest -Recurse -Force
 }
 
-Write-Host "📦 Copie de device-app..." -ForegroundColor Cyan
+Write-Host "Copie de device-app..." -ForegroundColor Cyan
 Copy-Item -Path $deviceAppSource -Destination $deviceAppDest -Recurse
-Write-Host "✅ device-app copié!" -ForegroundColor Green
+Write-Host "device-app copié!" -ForegroundColor Green
 Write-Host ""
 
 # ============================================================================
@@ -71,13 +71,13 @@ $realmDest = Join-Path $test10Path "webapp2\imports\realm.json"
 # Backup de l'ancien realm.json
 if (Test-Path $realmDest) {
     $backupPath = "$realmDest.backup"
-    Write-Host "💾 Backup de realm.json → $backupPath" -ForegroundColor Cyan
+    Write-Host "Backup de realm.json → $backupPath" -ForegroundColor Cyan
     Copy-Item $realmDest $backupPath -Force
 }
 
-Write-Host "📝 Copie de realm.json (avec client devicecis)..." -ForegroundColor Cyan
+Write-Host "Copie de realm.json (avec client devicecis)..." -ForegroundColor Cyan
 Copy-Item $realmSource $realmDest -Force
-Write-Host "✅ realm.json mis à jour!" -ForegroundColor Green
+Write-Host "realm.json mis à jour!" -ForegroundColor Green
 Write-Host ""
 
 # ============================================================================
@@ -90,9 +90,9 @@ Write-Host "=============================================" -ForegroundColor Yell
 $deviceActivationSource = Join-Path $test2Path "webapp2\routes\device-activation.js"
 $deviceActivationDest = Join-Path $test10Path "webapp2\routes\device-activation.js"
 
-Write-Host "📝 Copie de device-activation.js..." -ForegroundColor Cyan
+Write-Host "Copie de device-activation.js..." -ForegroundColor Cyan
 Copy-Item $deviceActivationSource $deviceActivationDest -Force
-Write-Host "✅ device-activation.js copié!" -ForegroundColor Green
+Write-Host "Device-activation.js copié!" -ForegroundColor Green
 Write-Host ""
 
 # ============================================================================
@@ -108,13 +108,13 @@ $pagesDest = Join-Path $test10Path "webapp2\routes\pages.js"
 # Backup
 if (Test-Path $pagesDest) {
     $backupPath = "$pagesDest.backup"
-    Write-Host "💾 Backup de pages.js → $backupPath" -ForegroundColor Cyan
+    Write-Host "Backup de pages.js → $backupPath" -ForegroundColor Cyan
     Copy-Item $pagesDest $backupPath -Force
 }
 
-Write-Host "📝 Copie de pages.js..." -ForegroundColor Cyan
+Write-Host "Copie de pages.js..." -ForegroundColor Cyan
 Copy-Item $pagesSource $pagesDest -Force
-Write-Host "✅ pages.js mis à jour!" -ForegroundColor Green
+Write-Host "pages.js mis à jour!" -ForegroundColor Green
 Write-Host ""
 
 # ============================================================================
@@ -128,9 +128,9 @@ Write-Host "=============================================" -ForegroundColor Yell
 $activateSource = Join-Path $test2Path "webapp2\views\pages\activate.ejs"
 $activateDest = Join-Path $test10Path "webapp2\views\pages\activate.ejs"
 
-Write-Host "📝 Copie de activate.ejs..." -ForegroundColor Cyan
+Write-Host "Copie de activate.ejs..." -ForegroundColor Cyan
 Copy-Item $activateSource $activateDest -Force
-Write-Host "✅ activate.ejs copié!" -ForegroundColor Green
+Write-Host "Activate.ejs copié!" -ForegroundColor Green
 
 # devices.ejs
 $devicesSource = Join-Path $test2Path "webapp2\views\pages\devices.ejs"
@@ -139,13 +139,13 @@ $devicesDest = Join-Path $test10Path "webapp2\views\pages\devices.ejs"
 # Backup
 if (Test-Path $devicesDest) {
     $backupPath = "$devicesDest.backup"
-    Write-Host "💾 Backup de devices.ejs → $backupPath" -ForegroundColor Cyan
+    Write-Host "Backup de devices.ejs → $backupPath" -ForegroundColor Cyan
     Copy-Item $devicesDest $backupPath -Force
 }
 
-Write-Host "📝 Copie de devices.ejs..." -ForegroundColor Cyan
+Write-Host "Copie de devices.ejs..." -ForegroundColor Cyan
 Copy-Item $devicesSource $devicesDest -Force
-Write-Host "✅ devices.ejs copié!" -ForegroundColor Green
+Write-Host "devices.ejs copié!" -ForegroundColor Green
 Write-Host ""
 
 # ============================================================================
@@ -165,9 +165,9 @@ if (Test-Path $mainJsDest) {
     Copy-Item $mainJsDest $backupPath -Force
 }
 
-Write-Host "📝 Copie de main.js..." -ForegroundColor Cyan
+Write-Host "Copie de main.js..." -ForegroundColor Cyan
 Copy-Item $mainJsSource $mainJsDest -Force
-Write-Host "✅ main.js mis à jour!" -ForegroundColor Green
+Write-Host "main.js mis à jour!" -ForegroundColor Green
 Write-Host ""
 
 # ============================================================================
@@ -181,8 +181,8 @@ $packageJsonPath = Join-Path $test10Path "webapp2\package.json"
 $packageContent = Get-Content $packageJsonPath -Raw
 
 if ($packageContent -notmatch '"axios"') {
-    Write-Host "⚠️  axios n'est pas dans package.json" -ForegroundColor Yellow
-    Write-Host "📝 Vous devez ajouter manuellement:" -ForegroundColor Cyan
+    Write-Host "axios n'est pas dans package.json" -ForegroundColor Yellow
+    Write-Host "Vous devez ajouter manuellement:" -ForegroundColor Cyan
     Write-Host '   "axios": "^1.6.2"' -ForegroundColor White
     Write-Host "   dans la section dependencies" -ForegroundColor White
 } else {

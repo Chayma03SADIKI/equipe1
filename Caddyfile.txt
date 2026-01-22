@@ -1,0 +1,55 @@
+notepad D:\equipe1\equipe1\Caddyfile
+```
+```
+34.79.152.140.nip.io {
+    # Webapp auth callback - DOIT ETRE AVANT /auth*
+    handle /auth/callback* {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Keycloak - toutes les autres routes /auth/*
+    handle /auth* {
+        uri strip_prefix /auth
+        reverse_proxy keycloak:8080 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Keycloak realms (appels OIDC directs)
+    handle /realms* {
+        reverse_proxy keycloak:8080 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Keycloak resources
+    handle /resources* {
+        reverse_proxy keycloak:8080
+    }
+
+    # Device App
+    handle /device* {
+        uri strip_prefix /device
+        reverse_proxy device-app:4000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Webapp - catch-all (doit etre en dernier)
+    handle {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    log {
+        output stdout
+    }
+}

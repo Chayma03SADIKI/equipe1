@@ -8,7 +8,7 @@
  * Prérequis:
  * - Keycloak lancé sur http://localhost:8080
  * - WebApp lancée sur https://localhost:3000
- * - Device-app lancée sur http://localhost:4000
+ * - Device-app lancée sur https://localhost:4000
  */
 
 const axios = require('axios');
@@ -17,7 +17,7 @@ const https = require('https');
 // Configuration
 const KEYCLOAK_URL = 'http://localhost:8080';
 const WEBAPP_URL = 'https://localhost:3000';
-const DEVICE_URL = 'http://localhost:4000';
+const DEVICE_URL = 'https://localhost:4000';
 const REALM = 'projetcis';
 
 // Ignorer les certificats self-signed
@@ -40,12 +40,12 @@ let failedTests = 0;
 
 // Helper pour afficher résultats
 function logSuccess(message) {
-  console.log(`${colors.green}✅ ${message}${colors.reset}`);
+  console.log(`${colors.green} ${message}${colors.reset}`);
   passedTests++;
 }
 
 function logError(message, error) {
-  console.log(`${colors.red}❌ ${message}${colors.reset}`);
+  console.log(`${colors.red} ${message}${colors.reset}`);
   if (error) {
     console.log(`   ${colors.red}Erreur: ${error.message}${colors.reset}`);
   }
@@ -53,7 +53,7 @@ function logError(message, error) {
 }
 
 function logInfo(message) {
-  console.log(`${colors.cyan}ℹ️  ${message}${colors.reset}`);
+  console.log(`${colors.cyan} ${message}${colors.reset}`);
 }
 
 function logSection(message) {
@@ -204,15 +204,15 @@ ${colors.reset}\n`);
   const total = passedTests + failedTests;
   const successRate = total > 0 ? ((passedTests / total) * 100).toFixed(1) : 0;
 
-  console.log(`${colors.green}✅ Tests réussis: ${passedTests}${colors.reset}`);
-  console.log(`${colors.red}❌ Tests échoués: ${failedTests}${colors.reset}`);
-  console.log(`${colors.cyan}📊 Taux de réussite: ${successRate}%${colors.reset}\n`);
+  console.log(`${colors.green} Tests réussis: ${passedTests}${colors.reset}`);
+  console.log(`${colors.red} Tests échoués: ${failedTests}${colors.reset}`);
+  console.log(`${colors.cyan} Taux de réussite: ${successRate}%${colors.reset}\n`);
 
   if (failedTests > 0) {
-    console.log(`${colors.yellow}⚠️  Certains services ne sont peut-être pas démarrés.${colors.reset}`);
+    console.log(`${colors.yellow}  Certains services ne sont peut-être pas démarrés.${colors.reset}`);
     console.log(`${colors.yellow}   Vérifiez que Keycloak, WebApp et Device-app sont lancés.${colors.reset}\n`);
   } else {
-    console.log(`${colors.green}🎉 Tous les tests passent ! L'architecture est correcte.${colors.reset}\n`);
+    console.log(`${colors.green} Tous les tests passent ! L'architecture est correcte.${colors.reset}\n`);
   }
 
   // Code de sortie

@@ -42,7 +42,7 @@
                         <%= userinfo.email %>
                     </p>
                     <div class="profile-badge">
-                        <%= userinfo.email_verified ? '✅ Email vérifié' : '⚠️ Email non vérifié' %>
+                        <%= userinfo.email_verified ? 'Email vérifié' : 'Email non vérifié' %>
                     </div>
                 </div>
 
@@ -103,7 +103,7 @@
                         <div class="session-item <%= isExpired ? 'expired' : 'valid' %>">
                             <label>Statut du token</label>
                             <span class="session-status">
-                                <%= isExpired ? '❌ Expiré' : '✅ Valide' %>
+                                <%= isExpired ? 'Expiré' : 'Valide' %>
                             </span>
                         </div>
                         <div class="session-item">
@@ -115,26 +115,26 @@
                         <div class="session-item">
                             <label>Token d'accès</label>
                             <span class="session-value">
-                                <%= tokenSet.access_token ? '✅ Présent' : '❌ Absent' %>
+                                <%= tokenSet.access_token ? 'Présent' : 'Absent' %>
                             </span>
                         </div>
                         <div class="session-item">
                             <label>Token d'identité</label>
                             <span class="session-value">
-                                <%= tokenSet.id_token ? '✅ Présent' : '❌ Absent' %>
+                                <%= tokenSet.id_token ? 'Présent' : 'Absent' %>
                             </span>
                         </div>
                         <div class="session-item">
                             <label>Refresh token</label>
                             <span class="session-value">
-                                <%= tokenSet.refresh_token ? '✅ Présent' : '❌ Absent' %>
+                                <%= tokenSet.refresh_token ? 'Présent' : 'Absent' %>
                             </span>
                         </div>
                     </div>
 
                     <% if (isExpired) { %>
                         <div class="alert alert-warning">
-                            ⚠️ Votre session a expiré. Veuillez vous reconnecter.
+                            Votre session a expiré. Veuillez vous reconnecter.
                         </div>
                         <% } %>
 
