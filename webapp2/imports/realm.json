@@ -20,15 +20,15 @@
             "redirectUris": [
                 "https://localhost:3000/*",
                 "https://localhost:3000/auth/callback",
-                "https://34.79.152.140.nip.io/*",
-                "https://34.79.152.140.nip.io/auth/callback"
+                "https://34.79.21.0.nip.io/*",
+                "https://34.79.21.0.nip.io/auth/callback"
             ],
             "webOrigins": [
                 "https://localhost:3000",
-                "https://34.79.152.140.nip.io"
+                "https://34.79.21.0.nip.io"
             ],
             "attributes": {
-                "post.logout.redirect.uris": "https://localhost:3000/*##https://34.79.152.140.nip.io/*",
+                "post.logout.redirect.uris": "https://localhost:3000/*##https://34.79.21.0.nip.io/*",
                 "pkce.code.challenge.method": "S256"
             },
             "standardFlowEnabled": true,
@@ -60,12 +60,12 @@
             "clientAuthenticatorType": "none",
             "redirectUris": [
                 "https://localhost:4000/*",
-                "https://34.79.152.140.nip.io/*",
-                "https://34.79.152.140.nip.io/device/*"
+                "https://34.79.21.0.nip.io/*",
+                "https://34.79.21.0.nip.io/device/*"
             ],
             "webOrigins": [
                 "https://localhost:4000",
-                "https://34.79.152.140.nip.io"
+                "https://34.79.21.0.nip.io"
             ],
             "protocol": "openid-connect",
             "standardFlowEnabled": false,

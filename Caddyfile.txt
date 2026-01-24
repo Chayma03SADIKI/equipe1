@@ -6,7 +6,7 @@
     debug
 }
 
-34.79.152.140.nip.io {
+34.79.21.0.nip.io {
     # Webapp auth callback - DOIT ETRE AVANT /auth*
     handle /auth/callback* {
         reverse_proxy webapp:3000 {
