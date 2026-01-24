@@ -3,8 +3,6 @@ const express = require('express');
 const axios = require('axios');
 const qrcode = require('qrcode');
 const open = require('open');
-const https = require('https');
-const fs = require('fs');
 const path = require('path');
 
 const app = express();
@@ -17,7 +15,7 @@ const WEBAPP_URL = process.env.WEBAPP_URL || 'https://localhost:3000';
 const REALM = process.env.KEYCLOAK_REALM || 'projetcis';
 const CLIENT_ID = process.env.CLIENT_ID || 'devicecis';
 
-// Variables pour stocker l'etat du device flow
+// Variables pour stocker l'état du device flow
 let deviceFlowState = null;
 let accessToken = null;
 let refreshToken = null;
@@ -28,10 +26,10 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Trust proxy (pour GCP derriere Caddy)
+// Trust proxy (pour GCP derrière Caddy)
 app.set('trust proxy', 1);
 
-// Page principale - passer WEBAPP_URL a la vue
+// Page principale - passer WEBAPP_URL à la vue
 app.get('/', async (req, res) => {
     res.render('device-home', {
         deviceFlowState,
@@ -44,7 +42,7 @@ app.get('/', async (req, res) => {
 // Initier le Device Flow
 app.post('/start-device-flow', async (req, res) => {
     try {
-        console.log('[Device Flow] Demarrage...');
+        console.log('[Device Flow] Démarrage...');
         console.log('[Device Flow] Keycloak Internal:', KEYCLOAK_INTERNAL_URL);
         console.log('[Device Flow] Webapp URL:', WEBAPP_URL);
 
@@ -62,11 +60,11 @@ app.post('/start-device-flow', async (req, res) => {
             }
         );
 
-        // Adapter les URLs de verification pour utiliser l'URL publique
+        // Adapter les URLs de vérification pour utiliser l'URL publique
         let verificationUri = response.data.verification_uri;
         let verificationUriComplete = response.data.verification_uri_complete;
 
-        // Remplacer l'URL interne par l'URL publique si necessaire
+        // Remplacer l'URL interne par l'URL publique si nécessaire
         if (verificationUri && verificationUri.includes('keycloak:8080')) {
             verificationUri = verificationUri.replace('http://keycloak:8080', KEYCLOAK_PUBLIC_URL);
         }
@@ -88,11 +86,11 @@ app.post('/start-device-flow', async (req, res) => {
         const webappActivationUrl = `${WEBAPP_URL}/activate?code=${deviceFlowState.user_code}`;
         deviceFlowState.webapp_activation_url = webappActivationUrl;
 
-        console.log('[Device Flow] Initie avec succes');
+        console.log('[Device Flow] Initié avec succès');
         console.log('[Device Flow] Code utilisateur:', deviceFlowState.user_code);
         console.log('[Device Flow] URL webapp:', webappActivationUrl);
 
-        // Demarrer le polling automatique
+        // Démarrer le polling automatique
         startPolling();
 
         res.json({
@@ -116,7 +114,7 @@ app.post('/start-device-flow', async (req, res) => {
     }
 });
 
-// Fonction de polling pour verifier l'autorisation
+// Fonction de polling pour vérifier l'autorisation
 async function startPolling() {
     if (!deviceFlowState) return;
 
@@ -127,7 +125,7 @@ async function startPolling() {
     const tokenEndpoint = `${KEYCLOAK_INTERNAL_URL}/realms/${REALM}/protocol/openid-connect/token`;
     const interval = deviceFlowState.interval * 1000;
 
-    console.log('[Polling] Demarrage avec intervalle de', interval / 1000, 'secondes');
+    console.log('[Polling] Démarrage avec intervalle de', interval / 1000, 'secondes');
 
     pollIntervalId = setInterval(async () => {
         if (!deviceFlowState) {
@@ -137,7 +135,7 @@ async function startPolling() {
         }
 
         try {
-            console.log('[Polling] Verification de l\'autorisation...');
+            console.log('[Polling] Vérification de l\'autorisation...');
 
             const response = await axios.post(tokenEndpoint,
                 new URLSearchParams({
@@ -152,15 +150,15 @@ async function startPolling() {
                 }
             );
 
-            // Autorisation reussie
+            // Autorisation réussie
             accessToken = response.data.access_token;
             refreshToken = response.data.refresh_token;
-            console.log('[Auth] Autorisation accordee - Token obtenu');
+            console.log('[Auth] Autorisation accordée - Token obtenu');
 
-            // Recuperer les infos utilisateur
+            // Récupérer les infos utilisateur
             const userInfo = await getUserInfo(accessToken);
             if (userInfo) {
-                console.log('[User] Utilisateur connecte:', userInfo.email || userInfo.preferred_username);
+                console.log('[User] Utilisateur connecté:', userInfo.email || userInfo.preferred_username);
             }
 
             clearInterval(pollIntervalId);
@@ -173,14 +171,14 @@ async function startPolling() {
             if (errorCode === 'authorization_pending') {
                 console.log('[Polling] En attente d\'autorisation...');
             } else if (errorCode === 'slow_down') {
-                console.log('[Polling] Ralentissement demande');
+                console.log('[Polling] Ralentissement demandé');
             } else if (errorCode === 'expired_token') {
-                console.log('[Polling] Code expire');
+                console.log('[Polling] Code expiré');
                 clearInterval(pollIntervalId);
                 pollIntervalId = null;
                 deviceFlowState = null;
             } else if (errorCode === 'access_denied') {
-                console.log('[Polling] Acces refuse');
+                console.log('[Polling] Accès refusé');
                 clearInterval(pollIntervalId);
                 pollIntervalId = null;
                 deviceFlowState = null;
@@ -200,7 +198,7 @@ async function startPolling() {
     }, expiresIn);
 }
 
-// Recuperer les informations utilisateur
+// Récupérer les informations utilisateur
 async function getUserInfo(token) {
     try {
         const userInfoEndpoint = `${KEYCLOAK_INTERNAL_URL}/realms/${REALM}/protocol/openid-connect/userinfo`;
@@ -242,9 +240,9 @@ app.get('/status', async (req, res) => {
     }
 });
 
-// Deconnexion avec revocation du token
+// Déconnexion avec révocation du token
 app.post('/logout', async (req, res) => {
-    console.log('[Logout] Deconnexion demandee');
+    console.log('[Logout] Déconnexion demandée');
 
     if (refreshToken) {
         try {
@@ -261,9 +259,9 @@ app.post('/logout', async (req, res) => {
                     }
                 }
             );
-            console.log('[Logout] Token revoque');
+            console.log('[Logout] Token révoqué');
         } catch (revokeError) {
-            console.error('[Logout] Erreur revocation:', revokeError.message);
+            console.error('[Logout] Erreur révocation:', revokeError.message);
         }
     }
 
@@ -298,49 +296,22 @@ app.get('/health', (req, res) => {
     });
 });
 
-// Demarrage du serveur
-const certPath = path.join(__dirname, 'certs', 'localhost+2-key.pem');
-const certExists = fs.existsSync(certPath);
-
-function startHttpServer() {
-    app.listen(PORT, '0.0.0.0', () => {
-        console.log('');
-        console.log('==============================================');
-        console.log('  Device App HTTP demarree');
-        console.log('==============================================');
-        console.log('  Port:', PORT);
-        console.log('  Webapp URL:', WEBAPP_URL);
-        console.log('  Keycloak Public:', KEYCLOAK_PUBLIC_URL);
-        console.log('  Keycloak Internal:', KEYCLOAK_INTERNAL_URL);
-        console.log('  Realm:', REALM);
-        console.log('  Client ID:', CLIENT_ID);
-        console.log('==============================================');
-    });
-}
-
-if (certExists) {
-    try {
-        const httpsOptions = {
-            key: fs.readFileSync(path.join(__dirname, 'certs', 'localhost+2-key.pem')),
-            cert: fs.readFileSync(path.join(__dirname, 'certs', 'localhost+2.pem'))
-        };
-
-        https.createServer(httpsOptions, app).listen(PORT, '0.0.0.0', () => {
-            console.log('  Device App HTTPS demarree');
-            console.log('  Port:', PORT);
-            console.log('  Webapp URL:', WEBAPP_URL);
-            console.log('  Keycloak Public:', KEYCLOAK_PUBLIC_URL);
-            console.log('  Keycloak Internal:', KEYCLOAK_INTERNAL_URL);
-            console.log('  Realm:', REALM);
-            console.log('  Client ID:', CLIENT_ID);
-        });
-    } catch (error) {
-        console.error('[Server] Erreur HTTPS:', error.message);
-        startHttpServer();
-    }
-} else {
-    startHttpServer();
-}
+// Démarrage du serveur HTTP (Caddy gère le HTTPS)
+app.listen(PORT, '0.0.0.0', () => {
+    console.log('');
+    console.log('==============================================');
+    console.log('  Device App démarrée');
+    console.log('==============================================');
+    console.log('  Port interne:', PORT);
+    console.log('  Webapp URL:', WEBAPP_URL);
+    console.log('  Keycloak Public:', KEYCLOAK_PUBLIC_URL);
+    console.log('  Keycloak Internal:', KEYCLOAK_INTERNAL_URL);
+    console.log('  Realm:', REALM);
+    console.log('  Client ID:', CLIENT_ID);
+    console.log('  Mode: HTTP (SSL géré par Caddy)');
+    console.log('==============================================');
+    console.log('');
+});
 
 // Gestion des signaux
 process.on('SIGTERM', () => {

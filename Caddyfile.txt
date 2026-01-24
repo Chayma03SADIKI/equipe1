@@ -1,6 +1,11 @@
-notepad D:\equipe1\equipe1\Caddyfile
-```
-```
+# Caddyfile pour déploiement GCP
+# SSL automatique via Let's Encrypt avec nip.io
+
+{
+    # Logs détaillés pour debugging
+    debug
+}
+
 34.79.152.140.nip.io {
     # Webapp auth callback - DOIT ETRE AVANT /auth*
     handle /auth/callback* {
@@ -41,7 +46,7 @@ notepad D:\equipe1\equipe1\Caddyfile
         }
     }
 
-    # Webapp - catch-all (doit etre en dernier)
+    # Webapp - route par défaut
     handle {
         reverse_proxy webapp:3000 {
             header_up X-Forwarded-Proto {scheme}
@@ -49,7 +54,22 @@ notepad D:\equipe1\equipe1\Caddyfile
         }
     }
 
+    # Logs pour debugging
     log {
         output stdout
+        format console
+        level INFO
+    }
+
+    # Headers de sécurité
+    header {
+        # Désactiver l'affichage de la version de Caddy
+        -Server
+        
+        # Sécurité HTTPS
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
     }
 }

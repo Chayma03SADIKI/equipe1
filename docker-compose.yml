@@ -35,8 +35,6 @@ services:
     command: start-dev --import-realm
     volumes:
       - ./webapp2/imports:/opt/keycloak/data/import
-    ports:
-      - "8080:8080"
     networks:
       - cis-net
     depends_on:
@@ -59,8 +57,6 @@ services:
       - REDIRECT_URI=${REDIRECT_URI}
       - PORT=3000
       - SESSION_SECRET=${SESSION_SECRET}
-    ports:
-      - "3000:3000"
     networks:
       - cis-net
     depends_on:
@@ -79,11 +75,28 @@ services:
       - KEYCLOAK_REALM=${KEYCLOAK_REALM}
       - CLIENT_ID=${DEVICE_CLIENT_ID}
       - PORT=4000
-    ports:
-      - "4000:4000"
     networks:
       - cis-net
     depends_on:
+      - keycloak
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy-reverse-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - cis-net
+    depends_on:
+      - webapp
+      - device-app
       - keycloak
 
 networks:
@@ -92,3 +105,5 @@ networks:
 
 volumes:
   keycloak-postgres:
+  caddy-data:
+  caddy-config:
