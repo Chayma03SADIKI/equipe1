@@ -36,7 +36,8 @@ app.use(session({
         secure: true,          // HTTPS via Caddy
         httpOnly: true,
         maxAge: 3600000,       // 1 heure
-        sameSite: 'lax'
+        sameSite: 'lax',
+        path: '/'
     }
 }));
 

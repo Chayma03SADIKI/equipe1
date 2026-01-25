@@ -35,6 +35,22 @@
         }
     }
 
+    # Route webapp /devices (AVANT /device/* pour éviter les conflits)
+    handle /devices* {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Route webapp /api/devices
+    handle /api/devices* {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
     # Keycloak - toutes les AUTRES routes /auth/* (realms, admin, etc.)
     handle /auth* {
         uri strip_prefix /auth
@@ -57,8 +73,8 @@
         reverse_proxy keycloak:8080
     }
 
-    # Device App
-    handle /device* {
+    # Device App (après /devices pour éviter les conflits)
+    handle /device/* {
         uri strip_prefix /device
         reverse_proxy device-app:4000 {
             header_up X-Forwarded-Proto {scheme}
