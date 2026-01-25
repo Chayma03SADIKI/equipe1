@@ -57,6 +57,7 @@ services:
       - REDIRECT_URI=${REDIRECT_URI}
       - PORT=3000
       - SESSION_SECRET=${SESSION_SECRET}
+      - KC_HOSTNAME=${KC_HOSTNAME}
     networks:
       - cis-net
     depends_on:
@@ -87,7 +88,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
-      - "443:443/udp"  # HTTP/3
+      - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

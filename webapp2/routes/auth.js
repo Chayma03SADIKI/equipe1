@@ -76,7 +76,7 @@ router.get('/register', (req, res) => {
  * GET /auth/callback
  * Callback OAuth2 - Reception du code d'autorisation
  */
-router.get('/auth/callback', async (req, res) => {
+router.get('/callback', async (req, res) => {
     const keycloakClient = req.app.locals.keycloakClient;
 
     try {
@@ -157,7 +157,7 @@ router.get('/logout', (req, res) => {
  * POST /auth/revoke
  * Revocation manuelle des tokens (API endpoint)
  */
-router.post('/auth/revoke', requireAuth, async (req, res) => {
+router.post('/revoke', requireAuth, async (req, res) => {
     const keycloakClient = req.app.locals.keycloakClient;
     const tokenSet = req.session.tokenSet;
 
@@ -189,7 +189,7 @@ router.post('/auth/revoke', requireAuth, async (req, res) => {
  * GET /auth/revoke-and-logout
  * Revocation + deconnexion complete
  */
-router.get('/auth/revoke-and-logout', requireAuth, async (req, res) => {
+router.get('/revoke-and-logout', requireAuth, async (req, res) => {
     const keycloakClient = req.app.locals.keycloakClient;
     const tokenSet = req.session.tokenSet;
     const appUrl = getAppUrl();

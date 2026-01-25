@@ -1,13 +1,26 @@
-# Caddyfile pour déploiement GCP
-# SSL automatique via Let's Encrypt avec nip.io
-
-{
-    # Logs détaillés pour debugging
-    debug
-}
-
 34.79.21.0.nip.io {
-    # Webapp auth callback - DOIT ETRE AVANT /auth*
+    # Routes d'authentification webapp (AVANT les routes Keycloak)
+    handle /auth/login* {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    handle /auth/register* {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    handle /auth/logout* {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
     handle /auth/callback* {
         reverse_proxy webapp:3000 {
             header_up X-Forwarded-Proto {scheme}
@@ -15,7 +28,14 @@
         }
     }
 
-    # Keycloak - toutes les autres routes /auth/*
+    handle /auth/revoke* {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Keycloak - toutes les AUTRES routes /auth/* (realms, admin, etc.)
     handle /auth* {
         uri strip_prefix /auth
         reverse_proxy keycloak:8080 {
@@ -54,7 +74,7 @@
         }
     }
 
-    # Logs pour debugging
+    # Logs
     log {
         output stdout
         format console
@@ -63,10 +83,7 @@
 
     # Headers de sécurité
     header {
-        # Désactiver l'affichage de la version de Caddy
         -Server
-        
-        # Sécurité HTTPS
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "SAMEORIGIN"

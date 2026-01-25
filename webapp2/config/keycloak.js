@@ -6,8 +6,9 @@ async function initializeKeycloak() {
         // URLs de configuration
         const keycloakInternalUrl = process.env.KEYCLOAK_INTERNAL_URL || process.env.KEYCLOAK_URL || 'http://localhost:8080';
         const keycloakPublicUrl = process.env.KEYCLOAK_URL || 'http://localhost:8080';
+        const keycloakBaseUrl = `https://${process.env.KC_HOSTNAME || 'localhost:8080'}`;
         const appUrl = process.env.APP_URL || 'https://localhost:3000';
-        
+
         const realm = process.env.REALM;
         const clientId = process.env.CLIENT_ID;
         const clientSecret = process.env.CLIENT_SECRET;
@@ -29,23 +30,24 @@ async function initializeKeycloak() {
         // - Endpoints SERVEUR (appels API) -> URL interne
         const correctedMetadata = {
             ...issuer.metadata,
-            
-            // Garder l'issuer original (pour validation des tokens)
-            issuer: issuer.metadata.issuer,
-            
-            // Endpoints pour REDIRECTIONS NAVIGATEUR (URL publique)
+
+            // CORRECTION: Utiliser KC_HOSTNAME (sans le préfixe /auth de Caddy)
+            issuer: `${keycloakBaseUrl}/realms/${realm}`,
+
+            // Endpoints pour REDIRECTIONS NAVIGATEUR (URL publique avec /auth)
             authorization_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/auth`,
             end_session_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/logout`,
-            
+
             // Endpoints pour appels SERVEUR-A-SERVEUR (URL interne)
-            token_endpoint: `${keycloakInternalUrl}/realms/${realm}/protocol/openid-connect/token`,
-            userinfo_endpoint: `${keycloakInternalUrl}/realms/${realm}/protocol/openid-connect/userinfo`,
-            revocation_endpoint: `${keycloakInternalUrl}/realms/${realm}/protocol/openid-connect/revoke`,
-            introspection_endpoint: `${keycloakInternalUrl}/realms/${realm}/protocol/openid-connect/token/introspect`,
-            jwks_uri: `${keycloakInternalUrl}/realms/${realm}/protocol/openid-connect/certs`,
+            token_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/token`,
+            userinfo_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/userinfo`,
+            revocation_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/revoke`,
+            introspection_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/token/introspect`,
+            jwks_uri: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/certs`,
         };
 
         console.log('[Keycloak] Endpoints configures:');
+        console.log('   - Issuer (validation):', correctedMetadata.issuer);
         console.log('   - Authorization (navigateur):', correctedMetadata.authorization_endpoint);
         console.log('   - End session (navigateur):', correctedMetadata.end_session_endpoint);
         console.log('   - Token (serveur):', correctedMetadata.token_endpoint);
@@ -64,10 +66,10 @@ async function initializeKeycloak() {
         console.log('[Keycloak] Client OpenID Connect initialise');
         console.log('[Keycloak] Configuration:');
         console.log('   - URL publique:', keycloakPublicUrl);
+        console.log('   - URL base:', keycloakBaseUrl);
         console.log('   - URL interne:', keycloakInternalUrl);
         console.log('   - App URL:', appUrl);
         console.log('   - Client ID:', clientId);
-        console.log('   - Redirect URI:', redirectUri);
 
         return keycloakClient;
     } catch (error) {

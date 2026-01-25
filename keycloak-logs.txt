@@ -1,0 +1,16 @@
+keycloak  | Updating the configuration and installing your custom providers, if any. Please wait.
+keycloak  | 2026-01-24 22:39:36,027 INFO  [io.quarkus.deployment.QuarkusAugmentor] (main) Quarkus augmentation completed in 138946ms
+keycloak  | Running the server in development mode. DO NOT use this configuration in production.
+keycloak  | 2026-01-24 22:39:57,052 INFO  [org.keycloak.url.HostnameV2ProviderFactory] (main) If hostname is specified, hostname-strict is effectively ignored
+keycloak  | 2026-01-24 22:40:20,322 INFO  [org.hibernate.orm.jdbc.batch] (JPA Startup Thread) HHH100501: Automatic JDBC statement batching enabled (maximum batch size 32)
+keycloak  | 2026-01-24 22:40:24,563 INFO  [org.infinispan.CONTAINER] (main) Virtual threads support enabled
+keycloak  | 2026-01-24 22:40:25,824 INFO  [org.infinispan.CONTAINER] (main) ISPN000556: Starting user marshaller 'org.infinispan.commons.marshall.ImmutableProtoStreamMarshaller'
+keycloak  | 2026-01-24 22:40:29,804 INFO  [org.keycloak.connections.infinispan.DefaultInfinispanConnectionProviderFactory] (main) Node name: node_849133, Site name: null
+keycloak  | 2026-01-24 22:40:32,058 INFO  [org.keycloak.exportimport.dir.DirImportProvider] (main) Importing from directory /opt/keycloak/bin/../data/import
+keycloak  | 2026-01-24 22:40:38,785 INFO  [org.keycloak.exportimport.singlefile.SingleFileImportProvider] (main) Full importing from file /opt/keycloak/bin/../data/import/realm.json
+keycloak  | 2026-01-24 22:40:40,539 INFO  [org.keycloak.exportimport.util.ImportUtils] (main) Realm 'projetcis' already exists. Import skipped
+keycloak  | 2026-01-24 22:40:40,543 INFO  [org.keycloak.services] (main) KC-SERVICES0030: Full model import requested. Strategy: IGNORE_EXISTING
+keycloak  | 2026-01-24 22:40:40,544 INFO  [org.keycloak.services] (main) KC-SERVICES0032: Import finished successfully
+keycloak  | 2026-01-24 22:40:41,836 INFO  [io.quarkus] (main) Keycloak 26.5.1 on JVM (powered by Quarkus 3.27.1) started in 65.278s. Listening on: http://0.0.0.0:8080
+keycloak  | 2026-01-24 22:40:41,837 INFO  [io.quarkus] (main) Profile dev activated. 
+keycloak  | 2026-01-24 22:40:41,837 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, hibernate-orm, hibernate-validator, jdbc-postgresql, keycloak, narayana-jta, opentelemetry, reactive-routes, rest, rest-jackson, smallrye-context-propagation, smallrye-openapi, swagger-ui, vertx]

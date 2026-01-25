@@ -79,7 +79,8 @@ async function start() {
         // Gestion 404
         app.use((req, res) => {
             res.status(404).render('pages/404', {
-                title: 'Page non trouvée'
+                title: 'Page non trouvée',
+                message: 'La page que vous recherchez n\'existe pas ou a été déplacée.'
             });
         });
 
@@ -88,6 +89,7 @@ async function start() {
             console.error('[Error]', err);
             res.status(err.status || 500).render('pages/error', {
                 title: 'Erreur',
+                message: err.message || 'Une erreur est survenue',
                 error: process.env.NODE_ENV === 'development' ? err : {}
             });
         });
