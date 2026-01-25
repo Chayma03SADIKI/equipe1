@@ -73,7 +73,16 @@
         reverse_proxy keycloak:8080
     }
 
-    # Device App (après /devices pour éviter les conflits)
+    # Device App - route exacte /device (sans strip_prefix)
+    handle /device {
+        uri strip_prefix /device
+        reverse_proxy device-app:4000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Device App - sous-routes /device/* (avec strip_prefix)
     handle /device/* {
         uri strip_prefix /device
         reverse_proxy device-app:4000 {

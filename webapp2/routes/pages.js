@@ -109,9 +109,14 @@ router.get('/devices', refreshTokenIfNeeded, requireAuth, async (req, res) => {
         console.log('[DEBUG /devices] Devices récupérés:', devices.length);
         console.log('[DEBUG /devices] Rendu de la page devices.ejs...');
 
+        // Construire l'URL de device-app depuis APP_URL
+        const deviceAppUrl = `${process.env.APP_URL}/device`;
+        console.log('[DEBUG /devices] Device App URL:', deviceAppUrl);
+
         res.render('pages/devices', {
             title: 'Mes Appareils',
-            devices: devices
+            devices: devices,
+            deviceAppUrl: deviceAppUrl  // ← AJOUTÉ
         });
         
         console.log('[DEBUG /devices] Page rendue avec succès ✅');
