@@ -1,4 +1,4 @@
-34.79.21.0.nip.io {
+34.52.162.190.nip.io {
     # Routes d'authentification webapp (AVANT les routes Keycloak)
     handle /auth/login* {
         reverse_proxy webapp:3000 {

@@ -3,7 +3,7 @@
  */
 function requireAuth(req, res, next) {
     if (!req.session || !req.session.tokenSet) {
-        return res.redirect('/login');
+        return res.redirect('/auth/login');
     }
     next();
 }
@@ -19,7 +19,7 @@ function checkTokenExpiration(req, res, next) {
         if (typeof expiresAt === 'number' && now >= expiresAt) {
             console.log("Token expiré, déconnexion de l'utilisateur");
             req.session.destroy(() => {
-                return res.redirect('/login');
+                return res.redirect('/auth/login');
             });
             return;
         }
@@ -64,7 +64,7 @@ async function refreshTokenIfNeeded(req, res, next) {
 
             if (!tokenSet.refresh_token) {
                 console.log('Aucun refresh_token disponible, déconnexion.');
-                req.session.destroy(() => res.redirect('/login'));
+                req.session.destroy(() => res.redirect('/auth/login'));
                 return;
             }
 
@@ -72,7 +72,7 @@ async function refreshTokenIfNeeded(req, res, next) {
 
             if (!keycloakClient) {
                 console.error('Keycloak client non disponible dans app.locals.');
-                req.session.destroy(() => res.redirect('/login'));
+                req.session.destroy(() => res.redirect('/auth/login'));
                 return;
             }
 
@@ -94,7 +94,7 @@ async function refreshTokenIfNeeded(req, res, next) {
     } catch (error) {
         console.error('Erreur lors du rafraîchissement du token:', error.message);
         // Si le refresh échoue (refresh_token expiré ou invalide), on déconnecte
-        req.session.destroy(() => res.redirect('/login'));
+        req.session.destroy(() => res.redirect('/auth/login'));
     }
 }
 
