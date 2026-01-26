@@ -1,4 +1,4 @@
-34.52.162.190.nip.io {
+34.22.144.144.nip.io {
     # Routes d'authentification webapp (AVANT les routes Keycloak)
     handle /auth/login* {
         reverse_proxy webapp:3000 {
@@ -29,6 +29,14 @@
     }
 
     handle /auth/revoke* {
+        reverse_proxy webapp:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Route webapp /activate (Device Flow) - AJOUTÉ
+    handle /activate* {
         reverse_proxy webapp:3000 {
             header_up X-Forwarded-Proto {scheme}
             header_up X-Forwarded-Host {host}
@@ -73,7 +81,29 @@
         reverse_proxy keycloak:8080
     }
 
-    # Device App - route exacte /device (sans strip_prefix)
+    # Device Flow - API backend (AVANT les routes /device*)
+    handle /start-device-flow {
+        reverse_proxy device-app:4000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    handle /status {
+        reverse_proxy device-app:4000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    handle /open-browser {
+        reverse_proxy device-app:4000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # Device App - route exacte /device (avec strip_prefix)
     handle /device {
         uri strip_prefix /device
         reverse_proxy device-app:4000 {

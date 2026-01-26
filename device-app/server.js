@@ -44,6 +44,7 @@ app.post('/start-device-flow', async (req, res) => {
     try {
         console.log('[Device Flow] Démarrage...');
         console.log('[Device Flow] Keycloak Internal:', KEYCLOAK_INTERNAL_URL);
+        console.log('[Device Flow] Keycloak Public:', KEYCLOAK_PUBLIC_URL);
         console.log('[Device Flow] Webapp URL:', WEBAPP_URL);
 
         const deviceEndpoint = `${KEYCLOAK_INTERNAL_URL}/realms/${REALM}/protocol/openid-connect/auth/device`;
@@ -64,13 +65,25 @@ app.post('/start-device-flow', async (req, res) => {
         let verificationUri = response.data.verification_uri;
         let verificationUriComplete = response.data.verification_uri_complete;
 
-        // Remplacer l'URL interne par l'URL publique si nécessaire
-        if (verificationUri && verificationUri.includes('keycloak:8080')) {
-            verificationUri = verificationUri.replace('http://keycloak:8080', KEYCLOAK_PUBLIC_URL);
+        console.log('[Device Flow] Verification URI brute:', verificationUri);
+        console.log('[Device Flow] Verification URI Complete brute:', verificationUriComplete);
+
+        // CORRECTION: Remplacer HTTP par HTTPS, supprimer le port 8080, ajouter /auth
+        if (verificationUri) {
+            verificationUri = verificationUri
+                .replace('http://', 'https://')
+                .replace(':8080', '')
+                .replace('/realms/', '/auth/realms/');
         }
-        if (verificationUriComplete && verificationUriComplete.includes('keycloak:8080')) {
-            verificationUriComplete = verificationUriComplete.replace('http://keycloak:8080', KEYCLOAK_PUBLIC_URL);
+        if (verificationUriComplete) {
+            verificationUriComplete = verificationUriComplete
+                .replace('http://', 'https://')
+                .replace(':8080', '')
+                .replace('/realms/', '/auth/realms/');
         }
+
+        console.log('[Device Flow] Verification URI corrigée:', verificationUri);
+        console.log('[Device Flow] Verification URI Complete corrigée:', verificationUriComplete);
 
         deviceFlowState = {
             device_code: response.data.device_code,
@@ -201,15 +214,24 @@ async function startPolling() {
 // Récupérer les informations utilisateur
 async function getUserInfo(token) {
     try {
-        const userInfoEndpoint = `${KEYCLOAK_INTERNAL_URL}/realms/${REALM}/protocol/openid-connect/userinfo`;
+        // CORRECTION: Utiliser l'URL publique au lieu de l'URL interne
+        const userInfoEndpoint = `${KEYCLOAK_PUBLIC_URL}/realms/${REALM}/protocol/openid-connect/userinfo`;
+        console.log('[UserInfo] Appel à:', userInfoEndpoint);
+        
         const response = await axios.get(userInfoEndpoint, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
         });
+        
+        console.log('[UserInfo] Réponse reçue:', response.data);
         return response.data;
     } catch (error) {
         console.error('[UserInfo] Erreur:', error.message);
+        if (error.response) {
+            console.error('[UserInfo] Status:', error.response.status);
+            console.error('[UserInfo] Data:', error.response.data);
+        }
         return null;
     }
 }

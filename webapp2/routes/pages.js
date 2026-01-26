@@ -66,15 +66,10 @@ async function fetchDevicesFromKeycloak(accessToken) {
 
         console.log('[fetchDevices] Réponse Keycloak status:', response.status);
         console.log('[fetchDevices] Nombre de devices bruts:', response.data.length);
+        console.log('[fetchDevices] Données brutes complètes:', JSON.stringify(response.data, null, 2));
 
-        // Filtrer pour ne garder que les devices (client_id: devicecis)
-        const devices = response.data.filter(device =>
-            device.sessions && device.sessions.some(session =>
-                session.clients && session.clients.some(client =>
-                    client.clientId === 'devicecis'
-                )
-            )
-        );
+        // Retourner TOUS les devices (pas de filtre)
+        const devices = response.data;
 
         console.log('✅ Devices récupérés depuis Keycloak:', devices.length);
         return devices;
@@ -116,7 +111,7 @@ router.get('/devices', refreshTokenIfNeeded, requireAuth, async (req, res) => {
         res.render('pages/devices', {
             title: 'Mes Appareils',
             devices: devices,
-            deviceAppUrl: deviceAppUrl  // ← AJOUTÉ
+            deviceAppUrl: deviceAppUrl
         });
         
         console.log('[DEBUG /devices] Page rendue avec succès ✅');

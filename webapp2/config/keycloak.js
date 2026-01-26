@@ -26,19 +26,16 @@ async function initializeKeycloak() {
         console.log('[Keycloak] Issuer decouvert:', issuer.metadata.issuer);
 
         // IMPORTANT: Construire les endpoints corrects
-        // - Endpoints NAVIGATEUR (redirections) -> URL publique
-        // - Endpoints SERVEUR (appels API) -> URL interne
+        // TOUS les endpoints utilisent l'URL publique pour que l'issuer corresponde
         const correctedMetadata = {
             ...issuer.metadata,
 
-            // CORRECTION: Utiliser KC_HOSTNAME (sans le préfixe /auth de Caddy)
+            // Utiliser l'issuer public (celui que Keycloak retourne dans ses tokens)
             issuer: `${keycloakBaseUrl}/realms/${realm}`,
 
-            // Endpoints pour REDIRECTIONS NAVIGATEUR (URL publique avec /auth)
+            // TOUS les endpoints utilisent l'URL publique (Caddy redirige en interne)
             authorization_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/auth`,
             end_session_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/logout`,
-
-            // Endpoints pour appels SERVEUR-A-SERVEUR (URL interne)
             token_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/token`,
             userinfo_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/userinfo`,
             revocation_endpoint: `${keycloakPublicUrl}/realms/${realm}/protocol/openid-connect/revoke`,

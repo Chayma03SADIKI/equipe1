@@ -65,7 +65,7 @@ async function start() {
         const deviceActivationRoutes = require('./routes/device-activation');
 
         app.use('/auth', authRoutes);
-        app.use('/activate', deviceActivationRoutes);
+        app.use('/', deviceActivationRoutes);  // ← CHANGÉ de '/activate' à '/'
         app.use('/', pageRoutes);
 
         // Route de healthcheck
