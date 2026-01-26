@@ -103,6 +103,10 @@ app.post('/start-device-flow', async (req, res) => {
         console.log('[Device Flow] Code utilisateur:', deviceFlowState.user_code);
         console.log('[Device Flow] URL webapp:', webappActivationUrl);
 
+        // Générer le QR code pour l'URL d'activation
+        const qrCodeDataUrl = await qrcode.toDataURL(webappActivationUrl);
+        console.log('[Device Flow] QR Code généré');
+
         // Démarrer le polling automatique
         startPolling();
 
@@ -114,6 +118,7 @@ app.post('/start-device-flow', async (req, res) => {
                 verification_uri_complete: deviceFlowState.verification_uri_complete,
                 webapp_activation_url: webappActivationUrl,
                 webapp_url: WEBAPP_URL,
+                qr_code: qrCodeDataUrl,  // ← AJOUTÉ
                 expires_in: deviceFlowState.expires_in
             }
         });

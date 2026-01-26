@@ -78,7 +78,7 @@
             font-weight: bold;
             color: #2d3748;
             letter-spacing: 5px;
-            margin: 20px 0;
+            margin: 15px 0;
             text-align: center;
             background: #f7fafc;
             padding: 20px;
@@ -130,6 +130,46 @@
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
+        }
+        
+        /* Styles pour le QR code */
+        .qr-container {
+            text-align: center;
+            margin: 25px 0;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .qr-container img {
+            max-width: 280px;
+            width: 100%;
+            height: auto;
+            border: 4px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            background: white;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1); 
+            }
+        }
+        
+        .manual-url {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
         }
     </style>
 </head>
@@ -189,24 +229,42 @@
                 </div>
 
                 <div class="instructions">
-                    <h3>Instructions pour l'autorisation :</h3>
-                    <ol>
-                        <li>Sur un appareil avec navigateur, visitez :</li>
-                        <li class="link">${activationUrl}</li>
-                        <li>Ou entrez le code suivant sur la page d'activation :</li>
-                    </ol>
+                    <h3>Scannez le QR code avec votre smartphone :</h3>
                 </div>
 
-                <div class="code-display">
-                    ${flowData.user_code}
+                ${flowData.qr_code ? `
+                    <div class="qr-container">
+                        <img src="${flowData.qr_code}" alt="QR Code d'activation" />
+                        <p style="margin-top: 15px; color: #4a5568; font-size: 0.95rem; font-weight: 600;">
+                            Ouvrez l'appareil photo ou un lecteur QR
+                        </p>
+                    </div>
+                ` : ''}
+
+                <div class="manual-url">
+                    <p style="color: #4a5568; font-weight: 600; margin: 0 0 8px 0;">
+                        Ou visitez manuellement :
+                    </p>
+                    <p class="link" style="font-size: 0.85rem; margin: 0;">
+                        ${activationUrl}
+                    </p>
                 </div>
 
-                <p style="text-align: center; color: #718096; margin-top: 20px;">
+                <div style="margin: 20px 0; padding: 15px; background: #edf2f7; border-radius: 8px;">
+                    <p style="color: #4a5568; margin: 0 0 10px 0; font-weight: 600;">
+                        Et entrez le code suivant :
+                    </p>
+                    <div class="code-display">
+                        ${flowData.user_code}
+                    </div>
+                </div>
+
+                <p style="text-align: center; color: #718096; margin-top: 20px; font-size: 0.9rem;">
                     Ce code expire dans ${flowData.expires_in} secondes
                 </p>
 
-                <p style="text-align: center; color: #a0aec0; font-size: 14px; margin-top: 10px;">
-                    Copiez le code ci-dessus et collez-le dans la page d'activation
+                <p style="text-align: center; color: #10b981; font-size: 0.85rem; margin-top: 10px; font-weight: 600;">
+                    Le QR code contient déjà le code pré-rempli !
                 </p>
             `;
         }
@@ -245,7 +303,7 @@
                     <p><strong>ID:</strong> ${user?.sub || 'N/A'}</p>
                 </div>
 
-                <p style="text-align: center; color: #48bb78; margin: 20px 0;">
+                <p style="text-align: center; color: #48bb78; margin: 20px 0; font-weight: 600;">
                     Cet appareil peut maintenant acceder aux ressources autorisees !
                 </p>
 
